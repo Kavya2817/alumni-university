@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>University Alumni Hub — Prototype</title>
+  <style>
+    /* ----------------------  Global ---------------------- */
+    :root{
+      --bg:#0b0f17; --card:#0f1720; --muted:#9aa8b2; --accent:#6ee7b7; --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.03);
+      --max-w:1200px;
+      --radius:14px;
+      --glass-border: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;color:#e6eef3;background:linear-gradient(180deg,#03101a 0%, #05121a 60%);}
+    .wrap{max-width:var(--max-w);margin:30px auto;padding:24px}
+
+    /* ----------------------  Header/Login ---------------------- */
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#0ff6c6,#2f8fff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#04202b}
+    .brand{font-size:20px;font-weight:700;letter-spacing:0.4px}
+    .myst-btn{background:radial-gradient( circle at 10% 20%, rgba(110,231,183,0.2), transparent 30%), linear-gradient(90deg,#07212a,#0b1a2b);border:1px solid var(--glass-border);padding:10px 16px;border-radius:10px;color:var(--accent);cursor:pointer}
+
+    /* Login overlay */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.85),rgba(0,0,0,0.85));display:none;align-items:center;justify-content:center;z-index:60}
+    .login-card{width:360px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:16px;padding:22px;border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(2,6,23,0.7)}
+    .login-card h2{margin:0 0 6px 0}
+    .login-card p{color:var(--muted);margin:0 0 14px 0}
+    .input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;margin-bottom:10px}
+    .login-actions{display:flex;gap:10px}
+    .social{flex:1;padding:10px;border-radius:8px;border:1px dashed rgba(255,255,255,0.04);text-align:center;cursor:pointer}
+    .verify-badge{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--glass);
+      border:1px solid var(--glass-border);font-weight:600;color:var(--accent)}
+
+    /* ----------------------  Hero / Search ---------------------- */
+    .hero{background-image:linear-gradient(180deg, rgba(2,10,20,0.6), rgba(2,10,20,0.6)), url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=0d6f4f4b7aa9a9b9d2d8a5b1f0b8b9cc');background-size:cover;border-radius:16px;padding:28px;color:#e6f9f2;border:1px solid var(--glass-border);position:relative}
+    .hero-grid{display:flex;gap:20px;align-items:center}
+    .hero-left{flex:1}
+    .hero-right{width:420px}
+    .search-card{background:var(--glass-2);padding:12px;border-radius:12px;border:1px solid var(--glass-border)}
+    .filters{display:flex;gap:8px;margin-top:8px}
+    .chip{padding:8px 10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03);min-width:80px;text-align:center}
+
+    /* ----------------------  Layout columns ---------------------- */
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-top:22px}
+    main{background:transparent}
+    aside{position:sticky;top:24px}
+
+    /* ----------------------  Sections ---------------------- */
+    section.card{background:var(--card);padding:16px;border-radius:12px;margin-bottom:18px;border:1px solid var(--glass-border)}
+    .section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .profile{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .profile .head{display:flex;gap:10px;align-items:center}
+    .avatar{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#6ee7b7,#2f8fff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#04202b}
+    .meta{font-size:13px;color:var(--muted)}
+    .btn{padding:8px 10px;border-radius:8px;border:none;background:linear-gradient(90deg,#0ea5a1,#0284c7);color:#022;cursor:pointer;font-weight:600}
+
+    /* ----------------------  Chatbot / Achievements gallery ---------------------- */
+    .chatbot{height:220px;display:flex;flex-direction:column}
+    .chatlog{flex:1;overflow:auto;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);margin-bottom:8px}
+    .chat-input{display:flex;gap:8px}
+
+    .gallery{display:flex;gap:8px;flex-wrap:wrap}
+    .gal-item{flex:1 0 140px;height:100px;border-radius:8px;background:linear-gradient(135deg,#0b1e2a, #08202b);display:flex;align-items:flex-end;padding:8px;border:1px solid rgba(255,255,255,0.03)}
+
+    /* ----------------------  Admin / Events / Forum ---------------------- */
+    .stats{display:flex;gap:10px}
+    .stat{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);text-align:center}
+    .event{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);margin-bottom:8px}
+    .status{height:8px;border-radius:999px;background:linear-gradient(90deg,#6ee7b7,#2f8fff);width:40%}
+
+    /* ----------------------  Question forum / Clubs ---------------------- */
+    .q-item{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);margin-bottom:8px}
+
+    /* ----------------------  Footer ---------------------- */
+    footer{margin-top:30px;color:var(--muted);font-size:14px}
+
+    /* ----------------------  Responsive ---------------------- */
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.hero-right{width:100%}.wrap{padding:12px}.avatar{width:40px;height:40px}}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"><div class="mark">UH</div><div class="brand">UniHub — Alumni Central</div></div>
+      <div>
+        <button class="myst-btn" id="openLogin">Sign in / Verify</button>
+      </div>
+    </header>
+
+    <!-- HERO with search and filters -->
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <h1 style="margin:0 0 6px 0">Connect. Mentor. Recruit.</h1>
+          <p style="margin:0;color:var(--muted)">Search verified alumni by role, location, and field. Get personalised career suggestions powered by an inbuilt career-match assistant.</p>
+
+          <div style="margin-top:12px" class="search-card">
+            <input id="searchInput" class="input" placeholder="Search alumni by name, skill or company..." />
+            <div class="filters">
+              <select id="filterRole" class="chip"><option value="">All roles</option><option>Engineer</option><option>Manager</option><option>Researcher</option></select>
+              <select id="filterLoc" class="chip"><option value="">All locations</option><option>India</option><option>USA</option><option>UK</option></select>
+              <select id="filterField" class="chip"><option value="">All fields</option><option>CS</option><option>EE</option><option>Business</option></select>
+              <button class="btn" id="runSearch">Search</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <div class="verify-badge">Verified: LinkedIn / ERP</div>
+            <div style="color:var(--muted);padding-top:6px">Only verified members can access full features</div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="search-card">
+            <h3 style="margin:0 0 6px 0">Quick actions</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn" onclick="openGoalModal()">Tell us your goal</button>
+              <button class="btn" onclick="openPost()">Create post</button>
+              <button class="btn" onclick="openChatRoom()">Open Chat Room</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <main>
+        <!-- Profiles / Search results -->
+        <section class="card" id="profilesSection">
+          <div class="section-title"><h3>Alumni Profiles</h3><div style="color:var(--muted)">Showing <span id="count">6</span> results</div></div>
+          <div class="profiles" id="profiles"></div>
+        </section>
+
+        <!-- Achievements -->
+        <section class="card">
+          <div class="section-title"><h3>Achievements</h3><button class="btn" onclick="openGallery()">View Gallery</button></div>
+          <div class="gallery">
+            <div class="gal-item"> <div style="font-size:13px;color:var(--muted)">Startup funded — 2024</div></div>
+            <div class="gal-item"> <div style="font-size:13px;color:var(--muted)">Research Award — 2023</div></div>
+            <div class="gal-item"> <div style="font-size:13px;color:var(--muted)">Alumnus of the Year — 2022</div></div>
+          </div>
+        </section>
+
+        <!-- Question Forum -->
+        <section class="card">
+          <div class="section-title"><h3>Question Forum</h3><button class="btn" onclick="createQuestion()">Ask Question</button></div>
+          <div id="forum"></div>
+        </section>
+
+        <!-- Clubs -->
+        <section class="card">
+          <div class="section-title"><h3>Clubs & Activities</h3><div style="color:var(--muted)">Join clubs & follow updates</div></div>
+          <div class="profiles" id="clubs"></div>
+        </section>
+
+      </main>
+
+      <aside>
+        <!-- Chatbot / Career Match -->
+        <section class="card">
+          <div class="section-title"><h3>Career Match Assistant</h3><div style="color:var(--muted)">Tell us about your goals</div></div>
+          <div class="chatbot">
+            <div class="chatlog" id="chatlog"> <div style="color:var(--muted);font-size:13px">Career assistant: Hi! Tell me your target role or industry.</div></div>
+            <div class="chat-input"><input id="chatInput" class="input" placeholder="Type your career goal..." /><button class="btn" id="sendChat">Ask</button></div>
+          </div>
+        </section>
+
+        <!-- Mentors -->
+        <section class="card">
+          <div class="section-title"><h3>Mentors</h3><div style="color:var(--muted)">Mentor of the Week</div></div>
+          <div id="mentors" style="display:flex;flex-direction:column;gap:8px"></div>
+        </section>
+
+        <!-- Events -->
+        <section class="card">
+          <div class="section-title"><h3>Events</h3><div style="color:var(--muted)">Upcoming webinars</div></div>
+          <div id="events"></div>
+        </section>
+
+        <!-- Admin summary (visible after admin login) -->
+        <section class="card" id="adminCard" style="display:none">
+          <div class="section-title"><h3>Admin Dashboard</h3><div style="color:var(--muted)">Overview</div></div>
+          <div class="stats">
+            <div class="stat"><div style="font-size:20px;font-weight:700">120</div><div style="color:var(--muted)">Active Users</div></div>
+            <div class="stat"><div style="font-size:20px;font-weight:700">34</div><div style="color:var(--muted)">Webinars</div></div>
+            <div class="stat"><div style="font-size:20px;font-weight:700">256</div><div style="color:var(--muted)">Most viewed</div></div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- Footer / FAQ -->
+    <footer>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="max-width:640px">
+          <h3>FAQ</h3>
+          <p style="color:var(--muted)">Only verified alumni and students can access full features. Verification happens via LinkedIn, ERP or University ID upload. Admins review manual requests. Contact support@unihub.edu for help.</p>
+        </div>
+        <div style="min-width:240px">
+          <h4>Quick Links</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip">Terms</button><button class="chip">Privacy</button><button class="chip">Contact</button></div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Login overlay -->
+  <div class="overlay" id="overlay">
+    <div class="login-card">
+      <h2>Secure Sign & Verify</h2>
+      <p>Sign in using LinkedIn (alumni) or University ID (students). This demo simulates verification.</p>
+      <input id="email" class="input" placeholder="Email or Uni ID" />
+      <input id="pwd" class="input" placeholder="Password" type="password" />
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div class="social" id="lnk">Sign in with LinkedIn</div>
+        <div class="social" id="erp">Verify via ERP</div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="myst-btn" id="closeLogin">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals for goal and posting (simple) -->
+  <div id="goalModal" class="overlay" style="display:none"><div class="login-card"><h3>Your goal</h3><p style="color:var(--muted)">Tell us what you want — job, research, startup, higher study</p><input id="goalInput" class="input" placeholder="e.g. Work in ML research" /><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="saveGoal()">Save</button><button class="myst-btn" onclick="closeGoalModal()">Close</button></div></div></div>
+
+  <div id="postModal" class="overlay" style="display:none"><div class="login-card"><h3>Create post</h3><textarea id="postTxt" class="input" style="height:120px"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="publishPost()">Publish</button><button class="myst-btn" onclick="closePost()">Close</button></div></div></div>
+
+  <script>
+    /* -------------------- Sample data -------------------- */
+    const sampleProfiles = [
+      {name:'Rohit Sharma',role:'Engineer',loc:'India',field:'CS',bio:'Fullstack at FinTech',verified:true},
+      {name:'Anita Desai',role:'Researcher',loc:'USA',field:'EE',bio:'PhD candidate',verified:true},
+      {name:'John Doe',role:'Manager',loc:'UK',field:'Business',bio:'Product Manager',verified:true},
+      {name:'Priya Singh',role:'Engineer',loc:'India',field:'CS',bio:'ML Engineer',verified:false},
+      {name:'Carlos M.',role:'Engineer',loc:'USA',field:'CS',bio:'SRE',verified:true},
+      {name:'Maya',role:'Designer',loc:'India',field:'Design',bio:'UX Designer',verified:true}
+    ];
+
+    const mentors = [
+      {name:'Dr. S. Rao',title:'Professor — AI',badge:true},
+      {name:'Leena K',title:'Founder — EduTech',badge:false}
+    ];
+
+    const events = [
+      {title:'AI in Healthcare',date:'2025-10-02',status:0.6},
+      {title:'Career Prep Workshop',date:'2025-09-30',status:0.2},
+      {title:'Alumni Talk: Startups',date:'2025-09-15',status:1}
+    ];
+
+    const clubsList = [
+      {name:'Robotics Club',desc:'Build robots & compete'},
+      {name:'Women in Tech',desc:'Mentorship & workshops'},
+      {name:'Finance Society',desc:'Investing club'}
+    ];
+
+    /* -------------------- Render functions -------------------- */
+    function renderProfiles(list){
+      const el = document.getElementById('profiles'); el.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='profile';
+        card.innerHTML = `
+          <div class=\"head\"><div class=\"avatar\">${p.name.split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+          <div style=\"flex:1\"><div style=\"font-weight:700\">${p.name} ${p.verified?'<span style=\"margin-left:8px;font-size:12px;color:var(--accent)\">✔</span>':''}</div>
+          <div class=\"meta\">${p.role} • ${p.field} • ${p.loc}</div></div></div>
+          <p style=\"color:var(--muted);margin-top:8px;font-size:14px\">${p.bio}</p>
+          <div style=\"display:flex;gap:8px;margin-top:8px\"><button class=\"btn\" onclick=\"openProfile('${p.name.replace(/'/g,'\\\'')}')\">Open</button>
+          <button class=\"myst-btn\" onclick=\"message('${p.name.replace(/'/g,'\\\'')}')\">Message</button></div>
+        `;
+        el.appendChild(card);
+      });
+      document.getElementById('count').innerText = list.length;
+    }
+
+    function renderMentors(){
+      const el = document.getElementById('mentors'); el.innerHTML='';
+      mentors.forEach(m=>{
+        const d=document.createElement('div'); d.style.display='flex';d.style.justifyContent='space-between';d.style.alignItems='center';
+        d.innerHTML = `<div><strong>${m.name}</strong><div style=\"color:var(--muted);font-size:13px\">${m.title}</div></div>${m.badge?'<div style=\"background:linear-gradient(90deg,#ffd166,#ff9f1c);padding:6px 10px;border-radius:8px;font-weight:700;color:#04202b\">Mentor of the Week</div>':''}`;
+        el.appendChild(d);
+      });
+    }
+
+    function renderEvents(){
+      const el=document.getElementById('events');el.innerHTML='';
+      events.forEach(ev=>{
+        const div=document.createElement('div');div.className='event';
+        div.innerHTML = `<div><strong>${ev.title}</strong><div style=\"color:var(--muted);font-size:13px\">${ev.date}</div></div><div style=\"width:140px\"><div class=\"status\" style=\"width:${Math.round(ev.status*100)}%\"></div></div>`;
+        el.appendChild(div);
+      });
+    }
+
+    function renderClubs(){
+      const el=document.getElementById('clubs');el.innerHTML='';
+      clubsList.forEach(c=>{const card=document.createElement('div');card.className='profile';card.innerHTML=`<div style=\"font-weight:700\">${c.name}</div><div class=\"meta\">${c.desc}</div><div style=\"margin-top:8px;display:flex;gap:8px\"><button class=\"btn\">Join</button><button class=\"myst-btn\">Follow</button></div>`;el.appendChild(card);});
+    }
+
+    function renderForum(){
+      const el=document.getElementById('forum');el.innerHTML='';
+      const q1=document.createElement('div');q1.className='q-item';q1.innerHTML='<strong>How to prepare for ML interviews?</strong><div style="color:var(--muted)">Answered by Anita — 2 answers</div>';el.appendChild(q1);
+      const q2=document.createElement('div');q2.className='q-item';q2.innerHTML='<strong>Project collaboration — looking for 2 devs</strong><div style="color:var(--muted)">Posted by Maya</div>';el.appendChild(q2);
+    }
+
+    /* -------------------- Interactions -------------------- */
+    document.getElementById('openLogin').addEventListener('click',()=>document.getElementById('overlay').style.display='flex');
+    document.getElementById('closeLogin').addEventListener('click',()=>document.getElementById('overlay').style.display='none');
+    document.getElementById('lnk').addEventListener('click',()=>simulateLogin('alumni'));
+    document.getElementById('erp').addEventListener('click',()=>simulateLogin('student'));
+
+    function simulateLogin(type){
+      const email=document.getElementById('email').value||'user@example.com';
+      alert('Simulated verification for '+type+' — '+email);
+      document.getElementById('overlay').style.display='none';
+      // after login, store role
+      localStorage.setItem('unihub_user', JSON.stringify({email,role:type,verified:true}));
+      // If admin
+      if(email.includes('admin')) document.getElementById('adminCard').style.display='block';
+    }
+
+    // Search
+    document.getElementById('runSearch').addEventListener('click',()=>{
+      const q=document.getElementById('searchInput').value.toLowerCase();
+      const role=document.getElementById('filterRole').value; const loc=document.getElementById('filterLoc').value; const field=document.getElementById('filterField').value;
+      let out = sampleProfiles.filter(p=> (q==''||p.name.toLowerCase().includes(q)||p.bio.toLowerCase().includes(q)) && (role==''||p.role==role) && (loc==''||p.loc==loc) && (field==''||p.field==field));
+      renderProfiles(out);
+    });
+
+    // Chatbot (simple rule-based)
+    document.getElementById('sendChat').addEventListener('click',()=>{
+      const text=document.getElementById('chatInput').value.trim(); if(!text) return; appendChat('You: '+text); setTimeout(()=>{const reply=generateCareerReply(text); appendChat('Career assistant: '+reply)},700);
+      document.getElementById('chatInput').value='';
+    });
+    function appendChat(txt){const c=document.createElement('div');c.style.marginBottom='8px';c.style.color='#dff8f0';c.textContent=txt;document.getElementById('chatlog').appendChild(c);document.getElementById('chatlog').scrollTop=9999}
+    function generateCareerReply(text){text=text.toLowerCase(); if(text.includes('ml')||text.includes('machine')) return 'Consider internships in research labs, strengthen fundamentals: probability, linear algebra, and projects with model deployments.'; if(text.includes('startup')) return 'Look for mentors with founding experience; prepare a 1-page pitch and prototype.'; return 'Good goal — we suggest tailored articles, mentors, and relevant alumni to contact.'}
+
+    /* Profile open/message */
+    function openProfile(name){alert('Open profile: '+name+' (demo)');}
+    function message(name){const user=JSON.parse(localStorage.getItem('unihub_user')||'null'); if(!user||!user.verified){alert('Only verified users can message. Please sign in and verify.'); return;} alert('Opening chat with '+name)}
+
+    /* Goal modal */
+    function openGoalModal(){document.getElementById('goalModal').style.display='flex'}
+    function closeGoalModal(){document.getElementById('goalModal').style.display='none'}
+    function saveGoal(){const g=document.getElementById('goalInput').value; if(!g) return alert('Please enter a goal'); localStorage.setItem('unihub_goal',g); alert('Saved — we will recommend content for: '+g); closeGoalModal();}
+
+    /* Posts */
+    function openPost(){const user=JSON.parse(localStorage.getItem('unihub_user')||'null'); if(!user||!user.verified){alert('Only verified users can post.'); return;} document.getElementById('postModal').style.display='flex'}
+    function closePost(){document.getElementById('postModal').style.display='none'}
+    function publishPost(){const t=document.getElementById('postTxt').value; if(!t) return alert('Write something'); // naive: add to top of forum
+      const el=document.getElementById('forum'); const div=document.createElement('div');div.className='q-item';div.innerHTML=`<strong>Post by you</strong><div style='color:var(--muted)'>${t}</div>`;el.prepend(div);closePost();}
+
+    /* Chat room (simple localStorage room) */
+    function openChatRoom(){const user=JSON.parse(localStorage.getItem('unihub_user')||'null'); if(!user||!user.verified){alert('Only verified users can enter chat rooms.'); return;} const room=prompt('Enter room name (project name):'); if(!room) return; location.hash='chat:'+room; alert('Entered chat room: '+room+' (demo uses localStorage messages)');}
+
+    /* Question posting */
+    function createQuestion(){const q=prompt('Type your question:'); if(!q) return; const el=document.getElementById('forum'); const d=document.createElement('div'); d.className='q-item'; d.innerHTML=`<strong>${q}</strong><div style=\"color:var(--muted)\">Posted by you</div>`; el.prepend(d);}
+
+    /* Helpers */
+    function openGallery(){alert('Open achievements gallery (demo)');}
+
+    /* Init */
+    renderProfiles(sampleProfiles.filter(p=>p.verified)); renderMentors(); renderEvents(); renderClubs(); renderForum();
+
+  </script>
+</body>
+</html>
